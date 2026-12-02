@@ -83,7 +83,6 @@
 
 <footer>
   <div id="pieTxt"></div>
-  <button id="btnPrueba"></button>
 </footer>
 
 <dialog id="dlg"><div class="modal" id="modal"></div><canvas id="conf"></canvas></dialog>
@@ -301,7 +300,7 @@ const CAJAS = [
 const COLORES = [["#b3203f","#f2d28b"],["#1f6f5c","#f6e3a1"],["#2b4a8c","#f0d9a0"],["#8a3fa0","#f5e1a4"],["#c4641a","#fff0c2"],["#1d7a8c","#f7dc9a"]];
 const $ = s => document.querySelector(s);
 const KEY = "calendario-novios-abiertas";
-let prueba = new URLSearchParams(location.search).has("prueba") || localStorage.getItem("cn-prueba")==="1";
+const prueba = new URLSearchParams(location.search).has("prueba");
 let abiertas = [];
 try { abiertas = JSON.parse(localStorage.getItem(KEY)||"[]"); } catch(e){}
 
@@ -330,7 +329,6 @@ function dibujar(){
     g.appendChild(b);
   });
   $("#progreso").textContent = `${abiertas.length} de ${CAJAS.length} cajas abiertas`;
-  $("#btnPrueba").textContent = prueba ? "Volver a bloquear" : "Ver todas";
 }
 
 function abrir(i,btn){
@@ -375,7 +373,6 @@ $("#dlg").addEventListener("click",e=>{ if(e.target.id==="dlg") cerrar(); });
 $("#dlg").addEventListener("cancel",()=>document.querySelectorAll("#modal audio,#modal video").forEach(m=>m.pause()));
 
 function zoom(src){ const z=$("#zoom"); z.querySelector("img").src=src; z.style.display="grid"; }
-$("#btnPrueba").onclick = () => { prueba = !prueba; localStorage.setItem("cn-prueba", prueba?"1":"0"); dibujar(); };
 $("#zoom").onclick = () => $("#zoom").style.display="none";
 
 /* Confeti */
