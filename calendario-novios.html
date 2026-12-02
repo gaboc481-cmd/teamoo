@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario de regalos para los novios</title>
+<style>
+  :root{--vino:#3b0d1c;--vino2:#5a1530;--oro:#e8c27a;--crema:#fff6e8;}
+  *{box-sizing:border-box;margin:0}
+  body{min-height:100vh;font-family:Georgia,'Times New Roman',serif;color:var(--crema);
+    background:radial-gradient(circle at 50% 0,#7a2142 0,var(--vino) 55%,#22060f 100%);background-attachment:fixed;padding:24px 16px 60px}
+  header{text-align:center;max-width:720px;margin:0 auto 28px}
+  header .nombres{font-size:clamp(2rem,7vw,3.4rem);color:var(--oro);letter-spacing:.03em;font-style:italic}
+  header h1{font-weight:400;font-size:clamp(1rem,3.5vw,1.3rem);letter-spacing:.25em;text-transform:uppercase;margin-top:6px}
+  header p{opacity:.85;margin-top:12px;line-height:1.5}
+  #progreso{margin-top:14px;font-size:.9rem;color:var(--oro)}
+  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:22px 16px;max-width:900px;margin:0 auto}
+  .caja{background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
+  .gift{position:relative;width:100%;aspect-ratio:1;transition:transform .2s}
+  .caja:hover .gift,.caja:focus-visible .gift{transform:translateY(-4px) scale(1.03)}
+  .body{position:absolute;bottom:0;left:7%;right:7%;height:58%;background:var(--c);border-radius:4px 4px 10px 10px;box-shadow:0 8px 16px #0006,inset 0 -10px 18px #0003;overflow:hidden}
+  .body::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:15%;transform:translateX(-50%);background:var(--r)}
+  .num{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38%;aspect-ratio:1;border-radius:50%;background:var(--crema);color:var(--vino);
+    display:grid;place-items:center;font-weight:700;font-size:clamp(.9rem,3.5vw,1.2rem);box-shadow:0 2px 6px #0005;z-index:2}
+  .lid{position:absolute;left:2%;right:2%;bottom:55%;height:24%;background:var(--c);border-radius:6px;box-shadow:0 4px 8px #0005,inset 0 -6px 10px #0003;
+    transform-origin:left bottom;transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+  .lid::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:15%;transform:translateX(-50%);background:var(--r)}
+  .lid i{position:absolute;bottom:92%;width:26%;height:60%;border:5px solid var(--r);border-radius:50% 50% 50% 0;background:transparent}
+  .lid i:first-child{left:22%;transform:rotate(-20deg)}
+  .lid i:last-child{right:22%;transform:scaleX(-1) rotate(-20deg)}
+  .abierta .lid{transform:translate(-14%,-70%) rotate(-28deg)}
+  .abierta .gift::after{content:"✨";position:absolute;left:50%;top:6%;transform:translateX(-50%);font-size:1.6rem;animation:flota 2s ease-in-out infinite}
+  @keyframes flota{50%{transform:translate(-50%,-6px)}}
+  .bloqueada .gift{filter:saturate(.35) brightness(.8)}
+  .bloqueada .num::after{content:"🔒";position:absolute;right:-6px;bottom:-6px;font-size:.8rem}
+  .temblor .gift{animation:tiembla .45s}
+  @keyframes tiembla{20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+  .etq{display:block;margin-top:8px;font-size:.8rem;opacity:.85;min-height:1.2em}
+  dialog{margin:auto;border:0;border-radius:18px;padding:0;max-width:min(560px,94vw);width:100%;max-height:92vh;background:var(--crema);color:#3a2a22;overflow:hidden;box-shadow:0 20px 60px #000a}
+  dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
+  .modal{padding:22px 20px 24px;max-height:92vh;overflow:auto}
+  .modal h2{color:var(--vino2);font-size:1.5rem;font-style:italic;text-align:center}
+  .modal .msg{margin:12px 0 4px;line-height:1.55;text-align:center;white-space:pre-line}
+  .item{margin-top:16px}
+  .item img,.item video{width:100%;border-radius:12px;display:block;background:#000;cursor:zoom-in}
+  .item video{cursor:auto}
+  .item audio{width:100%}
+  .item iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
+  .item .lista{background:#fff;border-left:4px solid var(--oro);padding:12px 14px 12px 36px;border-radius:8px;line-height:1.5}
+  .item .lista li{margin:8px 0}
+  .item .pie{font-size:.85rem;text-align:center;margin-top:6px;opacity:.75}
+  .item .nota{background:#fff;border-left:4px solid var(--oro);padding:12px 14px;border-radius:8px;line-height:1.5;white-space:pre-line}
+  .cerrar{position:sticky;top:0;float:right;background:var(--vino2);color:#fff;border:0;width:36px;height:36px;border-radius:50%;font-size:1.1rem;cursor:pointer;z-index:3}
+
+  .item .cupon{position:relative;background:linear-gradient(135deg,#fffdf7,#fff0d5);border:2px dashed #b8873c;border-radius:14px;padding:20px 16px;text-align:center;box-shadow:0 5px 14px #3b0d1c18}
+  .item .cupon::before,.item .cupon::after{content:"";position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--crema);transform:translateY(-50%)}
+  .item .cupon::before{left:-10px}.item .cupon::after{right:-10px}
+  .item .cupon h3{color:var(--vino2);font-size:1.05rem;letter-spacing:.06em;margin-bottom:9px}
+  .item .cupon p{line-height:1.5}
+  #zoom{position:fixed;inset:0;background:#000e;display:none;place-items:center;z-index:50;cursor:zoom-out}
+  #zoom img{max-width:96vw;max-height:94vh;border-radius:8px}
+  .globo{position:fixed;bottom:-140px;width:56px;height:68px;border-radius:50% 50% 48% 48%;z-index:90;pointer-events:none;
+    background:radial-gradient(circle at 32% 28%,#fff9 0,#fff0 28%),var(--g);box-shadow:inset -6px -8px 12px #0003;
+    animation:sube var(--t) ease-in forwards}
+  .globo::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:60px;background:#fff8;transform:translateX(-50%)}
+  .globo::before{content:"";position:absolute;left:50%;top:97%;border:6px solid transparent;border-bottom-color:var(--g);transform:translateX(-50%)}
+  @keyframes sube{0%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(var(--x),-60vh) rotate(5deg)}100%{transform:translate(calc(var(--x) * -.6),-130vh) rotate(-4deg)}}
+  #conf{position:fixed;inset:0;pointer-events:none;z-index:100}
+  footer{text-align:center;margin-top:34px;opacity:.6;font-size:.8rem}
+  footer button{background:none;border:1px solid #fff5;color:inherit;border-radius:20px;padding:5px 12px;cursor:pointer;font:inherit;margin-top:8px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nombres" id="nombres"></div>
+  <h1 id="titulo"></h1>
+  <p id="intro"></p>
+  <div id="progreso"></div>
+</header>
+
+<main id="grid"></main>
+
+<footer>
+  <div id="pieTxt"></div>
+  <button id="btnPrueba"></button>
+</footer>
+
+<dialog id="dlg"><div class="modal" id="modal"></div><canvas id="conf"></canvas></dialog>
+<div id="zoom"><img alt=""></div>
+
+<script>
+/* =====================================================================
+   ✏️  1) PERSONALIZA AQUÍ
+   ===================================================================== */
+const CONFIG = {
+  novios:  "Alexandra & Gabriel",
+  titulo:  "Alguna de las muchas formas de demostrarte mi amor...",
+  intro:   "Cada caja guarda un recuerdo, un mensaje o una sorpresa para ti. ¡Ábrelas una por una!",
+  pie:     "Hecho con mucho cariño"
+};
+
+/* =====================================================================
+   🎁  2) LAS CAJAS
+   - fecha: "AAAA-MM-DD" (opcional). Si la pones, la caja se abre desde ese día.
+     Si la quitas, se puede abrir cuando sea.
+   - items: lo que va dentro. Tipos disponibles:
+       { tipo:"foto",    src:"media/foto1.jpg",  pie:"Texto opcional" }
+       { tipo:"audio",   src:"media/mensaje.mp3", pie:"Texto opcional" }
+       { tipo:"video",   src:"media/video.mp4",   pie:"Texto opcional" }
+       { tipo:"youtube", id:"ID_DEL_VIDEO",       pie:"Texto opcional" }
+       { tipo:"texto",   texto:"Una carta, un poema, un deseo..." }
+       { tipo:"lista",   lista:["Primera cosa","Segunda cosa"] }
+   - Guarda tus archivos en una carpeta "media" junto a este archivo .html
+   ===================================================================== */
+const CAJAS = [
+  { titulo:"Una carta para comenzar 💌", fecha:"2026-12-01",
+    mensaje:"Quería que este calendario comenzara recordándote cuánto significas para mí.",
+    items:[
+      { tipo:"texto", texto:"Mira, sé que quizá esto no sea lo más grande del mundo ni algo muy especial para los demás, pero lo hago con todo el cariño y amor que tengo por ti. Sé que lo nuestro a veces puede ser difícil, pero quiero que sepas que me hace muy feliz compartir mi vida contigo y seguir creando recuerdos a tu lado. Te amo muchísimo." },
+      { tipo:"foto", src:"media/foto1.jpeg", pie:"Aquel «me gustas» hoy se hizo realidad. 💗" }
+    ]},
+
+  { titulo:"10 cosas que amo de tiiiii!!", fecha:"2026-12-02",
+    mensaje:"Podría escribir muchísimas más, pero hoy quiero recordarte estas diez. Te amooooooo. <3",
+    items:[
+      { tipo:"lista", lista:[
+        "Tus ojos, esos ojos que reflejan un amor sincero y verdadero, en los que podría perderme una y mil veces.",
+        "Tu sonrisa, porque tiene esa magia de iluminar mis días incluso cuando todo parece estar mal.",
+        "Tu cabello, porque hasta el más pequeño detalle de ti me parece hermoso.",
+        "Tu voz, porque no importa cuántas veces la escuche, siempre consigue hacerme feliz.",
+        "Tu forma de ser, porque tienes algo que te hace diferente a cualquier otra persona.",
+        "Tus abrazos, porque en ellos encuentro esa tranquilidad que no encuentro en ningún otro lugar.",
+        "Tu mirada, porque a veces dice más de lo que mil palabras podrían expresar.",
+        "Tu corazón, porque tienes una manera tan bonita de querer que me hace sentir afortunado.",
+        "Tus ocurrencias, porque haces que hasta los momentos más sencillos se conviertan en recuerdos inolvidables.",
+        "Tu existencia, porque desde que llegaste a mi vida, tengo una razón más para sonreír."
+      ]}
+    ]},
+
+  { titulo:"Una foto que significa mucho 📸", fecha:"2026-12-03",
+    mensaje:"Hay fotografías que guardan mucho más que una imagen.",
+    items:[
+      { tipo:"foto", src:"media/foto2.jpeg", pie:"Esta imagen representa cuánto tiempo tuve que esperar para poder estar contigo, verte a los ojos y decirte: ¡TE AMO!" }
+    ]},
+
+  { titulo:"Una canción para ti 🎶", fecha:"2026-12-04",
+    mensaje:"Hay canciones que, sin querer, empiezan a tener tu nombre.",
+    items:[
+      { tipo:"texto", texto:"Esta canción me recuerda a ti. Quiero que la escuches y que, por un ratito, sientas todo el cariño con el que te la dedico." },
+      { tipo:"audio", src:"media/audio2.mpeg", pie:"Una canción que me hace pensar en ti. 💗" }
+    ]},
+
+  { titulo:"Un abrazo cuando lo necesites 🫂", fecha:"2026-12-05",
+    mensaje:"Este es un cupón especial para ti.",
+    items:[
+      { tipo:"cupon", titulo:"VALE POR UN ABRAZO INFINITO", texto:"Canjeable por un abrazo mío, de esos que duran mucho y hacen que por un momento todo lo demás desaparezca. Sin fecha de vencimiento." }
+    ]},
+
+  { titulo:"Un poema para ti 🥹", fecha:"2026-12-06",
+    mensaje:"No soy poeta, pero cuando se trata de ti siempre encuentro algo que decir.",
+    items:[
+      { tipo:"texto", texto:"Si pudiera elegir un lugar,\nelegiría estar a tu lado.\nSi pudiera guardar un instante,\nguardaría cada abrazo tuyo.\nY si pudiera pedir un deseo,\nsería seguir encontrándote\n en cada uno de mis mañanas.\n\nPorque entre tantas personas,\nmi corazón encontró en ti\nun motivo para sonreír." }
+    ]},
+
+  { titulo:"Aquí fue donde supe que valía la pena luchar por ti ❤️", fecha:"2026-12-07",
+    mensaje:"A veces, las historias más bonitas encuentran la manera de comenzar de nuevo...",
+    items:[
+      { tipo:"texto", texto:"Quiero llevarte de vuelta a aquel momento. Cuando creimos que todo habia acabado y dejamos de hablar, quizá los dos pensamos que todo se había terminado. Pero todavía nos seguíamos en Instagram, y fue ahí donde, poco a poco, volvimos a acercarnos, con esas notas que decian mas que mil palabras." },
+      { tipo:"foto", src:"media/captura1.jpeg", pie:"Así comenzó nuestra pequeña conversación otra vez..." },
+      { tipo:"foto", src:"media/captura2.jpeg", pie:"Aqui me volvi a ilusionar." },
+      { tipo:"foto", src:"media/captura3.jpeg", pie:"Aqui fue donde supe que era todo o nada." },
+      { tipo:"texto", texto:"Después te dije que yo arriesgaría todo por ti y que lo intentáramos una vez más. Y tú aceptaste. No sabes lo feliz que me hizo leer aquel «intentémoslo, yo estoy dispuesta».\n\nY entonces compartiste esta canción..." },
+      { tipo:"audio", src:"media/audio1.mpeg", pie:"La canción que desde entonces significa muchísimo para mí. ❤️" },
+      { tipo:"texto", texto:"Quizá para alguien más fue solamente una conversación y una canción, pero para mí fue el momento en que entendí que todavía teníamos algo por lo que valía la pena intentarlo.\n\nNo quiero que olvidemos lo que pasó ni fingir que todo fue fácil. Quiero que recordemos que, después de todo, volvimos a encontrarnos y decidimos darnos otra oportunidad.\n\nGracias por volver a elegirme. Yo quiero seguir construyendo esta historia contigo, un día a la vez. Te amo muchísimo linda!. 💗" }
+    ]},
+
+  { titulo:"Un mensajito para empezar tu día ☀️", fecha:"2026-12-08",
+    mensaje:"Buenos días, mi niña hermosa.",
+    items:[
+      { tipo:"texto", texto:"Espero que hoy tengas un bonito dia asi como tu. No olvides lo mucho que te amo nunca lo olvides y que siempre siempre voy a luchar por tiii. Ojalá pudiera darte un beso en la frente y un abrazo para despertarte :( pero se que llegara el dia muy pronto." }
+    ]},
+
+  { titulo:"Tu apodito bonito 💕", fecha:"2026-12-09",
+    mensaje:"Porque puedes llamarte Alexandra Simon Aguilar... Pero mi siempre seras mi niña Linda y el amor de mi vida",
+    items:[
+      { tipo:"lista",
+      lista: Array(100).fill("Te amo, te adoro, me encantas, eres el amor de mi vida lindaaaaa!!!💘") }
+    ]},
+
+  { titulo:"Besitos ilimitados 💋", fecha:"2026-12-10",
+    mensaje:"Este cupón se puede usar todas las veces que quieras.",
+    items:[
+      { tipo:"cupon", titulo:"VALE POR BESOS ILIMITADOS", texto:"Canjeable por todos los besitos que quieras: en la frente, en las mejillas y, por supuesto, muchos en los labios. 💋" }
+    ]},
+
+  { titulo:"Escucha mi voz 🎧", fecha:"2026-12-11",
+    mensaje:"Quería regalarte algunas palabras se que mi voz no es la mas bonita ni la mas perfecta pero espero y lo escuches.",
+    items:[
+      { tipo:"audio", src:"media/audio6.ogg", pie:"Grabe este mensajito especialmente para ti. 💗" }
+    ]},
+
+  { titulo:"Un pedacito de nuestro futuro ✨", fecha:"2026-12-12",
+    mensaje:"No sé exactamente cómo será, pero hay algo que sí deseo.",
+    items:[
+      { tipo:"texto", texto:"Me imagino muchos momentos contigo: salir a conocer lugares, reírnos por cualquier tontería, tener citas sencillas, apoyarnos en nuestros días difíciles y celebrar cada logro.\n\nNo necesito que todo sea perfecto. Me gustaría que sigamos aprendiendo a querernos, cuidándonos y construyendo algo bonito. Ojalá nos queden muchísimas historias por vivir. 💗" }
+    ]},
+
+  { titulo:"Lo que significas para mí 💌", fecha:"2026-12-13",
+    mensaje:"Hay cosas que a veces no digo lo suficiente.",
+    items:[
+      { tipo:"texto", texto:"Quiero que sepas que eres una persona muy importante para mí. Me haces feliz con tus detalles, tus palabras, tus ocurrencias y hasta con esas pequeñas cosas que quizá tú ni notas.\n\nGracias por permitirme conocerte, por compartir conmigo tus días y por hacerme un espacio en tu vida. No quiero dar por sentado tu cariño. Quiero seguir demostrándote lo mucho que te amo, no solamente con palabras, sino también con mis acciones." }
+    ]},
+
+  { titulo:"Hoy toca consentirte 🎀", fecha:"2026-12-14",
+    mensaje:"Hoy tú eres la consentida.",
+    items:[
+      { tipo:"cupon", titulo:"VALE POR UN DÍA DE CONSENTIRTE", texto:"Tú eliges qué hacemos y yo pondré todo de mi parte para hacerte sentir querida, escuchada y especial." }
+    ]},
+
+  { titulo:"¿Cuánto nos conocemos? 🎮", fecha:"2026-12-15",
+    mensaje:"Un pequeño reto para recordar cuánto sabemos el uno del otro.",
+    items:[
+      { tipo:"lista", lista:["¿Cuál es mi recuerdo favorito contigo?","¿Qué canción me recuerda a ti?","¿Qué es lo que más me gusta de tu sonrisa?","¿Cuál sería mi cita ideal contigo?","¿Qué fue lo primero que me llamó la atención de ti?"] },
+      { tipo:"texto", texto:"Puedes responderlas y después me cuentas cuántas acertaste. ¡Yo también quiero responder las tuyas! 💗" }
+    ]},
+
+  { titulo:"20 cosas que te hacen única 🌷", fecha:"2026-12-16",
+    mensaje:"Porque no existe nadie exactamente como tú.",
+    items:[
+      { tipo:"lista", lista:["Tu manera de sonreír","Tu forma de mirar","Tu sentido del humor","Tu ternura","Tu voz","Tu cabello","Tus ocurrencias","Tu manera de expresarte","Tu paciencia","Tu cariño","Tu personalidad","Tu forma de escuchar","Tus pequeños detalles","Tu manera de emocionarte","Tu inteligencia","Tu espontaneidad","Tu sensibilidad","Tu valentía","Tu manera de querer","Simplemente, ser tú."] }
+    ]},
+
+  { titulo:"Nuestra próxima cita 🌹", fecha:"2026-12-17",
+    mensaje:"Quiero seguir creando recuerdos contigo.",
+    items:[
+      { tipo:"cupon", titulo:"VALE POR UNA CITA ESPECIAL", texto:"Canjeable por una cita elegida por ti. Puede ser algo sencillo, una salida, una comida o simplemente pasar tiempo juntos. Lo importante es estar contigo." }
+    ]},
+
+  { titulo:"Para cuando tengas un día difícil 🥺", fecha:"2026-12-18",
+    mensaje:"Abre esto cuando necesites un poquito de cariño.",
+    items:[
+      { tipo:"texto", texto:"Mi amor, respira. No tienes que poder con todo al mismo tiempo. Está bien cansarte, llorar o tener un día en el que nada salga como esperabas.\n\nQuiero que recuerdes que no estás sola. Si me necesitas, quiero escucharte, acompañarte y darte ese abrazo que tanto quisiera poder darte ahora mismo. No tienes que fingir estar bien conmigo. Te amo también en tus días difíciles. 💗" }
+    ]},
+
+  { titulo:"Un deseo para ti 🎁", fecha:"2026-12-19",
+    mensaje:"Este es uno de los cupones más especiales.",
+    items:[
+      { tipo:"cupon", titulo:"VALE POR LO QUE TÚ QUIERAS", texto:"Puedes pedirme algo que desees y que esté dentro de mis posibilidades. Haré todo lo posible por cumplirlo y verte feliz. ¡Tú eliges! 💗" }
+    ]},
+
+  {
+  titulo:"Una playlist para nosotros 🎵",
+  fecha:"2026-12-20",
+  mensaje:"Cinco canciones que me recuerdan a ti, a nosotros y a todo lo bonito que quiero vivir contigo.",
+  items:[
+    { tipo:"texto", texto:"🎶 Nuestra canción especial" },
+    { tipo:"audio", src:"media/audio1.mpeg", texto:"Una canción especial 💗" },
+    { tipo:"texto", texto:"🎶 La cancion que me recuerda a ti" },
+    { tipo:"audio", src:"media/audio4.mpeg", texto:"Una canción que me recuerda a ti 🥹" },
+    { tipo:"texto", texto:"🎶 La cancion que me hace extrañarte" },
+    { tipo:"audio", src:"media/audio5.mpeg", texto:"Una canción que me hace extrañarte 💕" },
+    { tipo:"texto", texto:"🎶 La cancion que dedicaria a nuestro futuro" },
+    { tipo:"audio", src:"media/audio3.mpeg", texto:"Una canción que dedicaría a nuestro futuro ❤️" },
+    { tipo:"texto", texto:"🎶 La cancion que quiero escuchar contigo" },
+    { tipo:"audio", src:"media/audio2.mpeg", texto:"Una canción que siempre quiero escuchar contigo 💘" },
+
+    { tipo:"texto", texto:"No importa cuántas canciones existan, siempre habrá una parte de cada una que me recuerde a ti. Te amo muchísimo. 💗" }
+  ]
+},
+
+  { titulo:"Una cita virtual 🍿", fecha:"2026-12-21",
+    mensaje:"Aunque estemos lejos, siempre podemos encontrar un ratito para nosotros.",
+    items:[
+      { tipo:"texto", texto:"Este día quiero que tengamos una cita virtual: elegir una película, preparar algo rico, hacer una videollamada y disfrutar de nuestra compañía. No importa si es desde una pantalla; lo bonito será compartir ese momento contigo." }
+    ]},
+
+  { titulo:"Una promesa para nosotros 🤞", fecha:"2026-12-22",
+    mensaje:"No una promesa de que todo será perfecto, sino de que quiero hacerlo bonito contigo.",
+    items:[
+      { tipo:"texto", texto:"Prometo esforzarme por escucharte, hablar contigo con sinceridad, cuidar lo que estamos construyendo y no dejar que los pequeños problemas se conviertan en silencios enormes.\n\nPrometo celebrar tus alegrías, acompañarte en tus días complicados y demostrarte con hechos que eres importante para mí. Quiero que aprendamos juntos. 💗" },
+      { tipo:"texto", texto:"Y recuerdas lo que te dije que despues te explicaria, Si... me tatuare tu inicial y luchare por ti hasta no tener que ocultarnos el dia que estemos juntos sin que nada nos separe lo completare con tu nombre💗" },
+    ]},
+
+  { titulo:"Una Navidad adelantada para ti 🎄", fecha:"2026-12-23",
+    mensaje:"Quería darte un regalito antes de que llegue Navidad.",
+    items:[
+      { tipo:"texto", texto:"Mi deseo para esta Navidad es que tengas mucha paz, alegría y motivos para sonreír. Gracias por formar parte de mi vida y por compartir conmigo tantos momentos. Ojalá podamos seguir sumando recuerdos, abrazos, risas y muchísimas navidades más. Te quiero muchísimo lindaaaa. Ojala podamos vernos para darteloooo ❤️" }
+    ]},
+
+  { titulo:"Mi regalo más grande: tú ❤️", fecha:"2026-12-24",
+    mensaje:"Llegaste al último día, pero no al final de nuestra historia.",
+    items:[
+      { tipo:"texto", texto:"Si llegaste hasta aquí, quiero que sepas que cada una de estas ventanitas fue hecha pensando en ti.\n\nNo hay calendario, regalo ni palabras suficientes para explicar todo el cariño que te tengo. Gracias por ser parte de mi vida, por cada recuerdo, por cada sonrisa y por cada oportunidad de seguir compartiendo nuestro camino.\n\nNo sé qué nos traerá el futuro, pero hoy sé que me hace feliz tenerte aquí. Quiero seguir eligiéndote, cuidando de nosotros y escribiendo muchos capítulos más a tu lado.\n\nFeliz Navidad, mi amor. Te amo muchísimo. Hoy es el dia del regalo grande JAJAJAJA si no podemos vernos lo guardare hasta que podamos💘" }
+    ]}
+];
+
+/* =====================================================================
+   ⚙️  3) CÓDIGO (no hace falta tocar)
+   ===================================================================== */
+const COLORES = [["#b3203f","#f2d28b"],["#1f6f5c","#f6e3a1"],["#2b4a8c","#f0d9a0"],["#8a3fa0","#f5e1a4"],["#c4641a","#fff0c2"],["#1d7a8c","#f7dc9a"]];
+const $ = s => document.querySelector(s);
+const KEY = "calendario-novios-abiertas";
+let prueba = new URLSearchParams(location.search).has("prueba") || localStorage.getItem("cn-prueba")==="1";
+let abiertas = [];
+try { abiertas = JSON.parse(localStorage.getItem(KEY)||"[]"); } catch(e){}
+
+$("#nombres").textContent = CONFIG.novios;
+$("#titulo").textContent  = CONFIG.titulo;
+$("#intro").textContent   = CONFIG.intro;
+$("#pieTxt").textContent  = CONFIG.pie;
+document.title = CONFIG.novios + " · " + CONFIG.titulo;
+
+const fechaDe = s => { if(!s) return null; const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
+const hoy = () => { const d=new Date(); d.setHours(0,0,0,0); return d; };
+const bloqueada = c => !prueba && c.fecha && fechaDe(c.fecha) > hoy();
+const bonita = s => fechaDe(s).toLocaleDateString("es-MX",{day:"numeric",month:"long"});
+
+function dibujar(){
+  const g = $("#grid"); g.innerHTML = "";
+  CAJAS.forEach((c,i)=>{
+    const [col,rib] = COLORES[i % COLORES.length];
+    const b = document.createElement("button");
+    b.className = "caja" + (abiertas.includes(i)?" abierta":"") + (bloqueada(c)?" bloqueada":"");
+    b.style.setProperty("--c",col); b.style.setProperty("--r",rib);
+    b.setAttribute("aria-label","Caja "+(i+1)+": "+c.titulo);
+    b.innerHTML = `<div class="gift"><div class="body"><span class="num">${i+1}</span></div><div class="lid"><i></i><i></i></div></div>
+                   <span class="etq">${c.fecha ? bonita(c.fecha) : ""}</span>`;
+    b.onclick = () => abrir(i,b);
+    g.appendChild(b);
+  });
+  $("#progreso").textContent = `${abiertas.length} de ${CAJAS.length} cajas abiertas`;
+  $("#btnPrueba").textContent = prueba ? "Volver a bloquear" : "Ver todas";
+}
+
+function abrir(i,btn){
+  const c = CAJAS[i];
+  if(bloqueada(c)){
+    btn.classList.remove("temblor"); void btn.offsetWidth; btn.classList.add("temblor");
+    if(navigator.vibrate) navigator.vibrate(120);
+    alert("🔒 Esta caja se abre el " + bonita(c.fecha));
+    return;
+  }
+  const primera = !abiertas.includes(i);
+  if(primera){
+    abiertas.push(i); localStorage.setItem(KEY,JSON.stringify(abiertas));
+    btn.classList.add("abierta"); $("#progreso").textContent = `${abiertas.length} de ${CAJAS.length} cajas abiertas`;
+  }
+  btn.classList.add("abierta");
+  mostrar(c); fiesta();
+}
+
+function mostrar(c){
+  const m = $("#modal"); m.innerHTML = "";
+  const x = el("button","cerrar","✕"); x.onclick = cerrar; m.appendChild(x);
+  m.appendChild(el("h2","",c.titulo));
+  if(c.mensaje) m.appendChild(el("p","msg",c.mensaje));
+  (c.items||[]).forEach(it=>{
+    const w = el("div","item");
+    if(it.tipo==="foto"){ const im=new Image(); im.src=it.src; im.loading="lazy"; im.alt=it.pie||""; im.onclick=()=>zoom(it.src); im.onerror=()=>{im.replaceWith(el("div","nota","Falta agregar este archivo: "+it.src));}; w.appendChild(im); }
+    else if(it.tipo==="audio"){ const a=document.createElement("audio"); a.controls=true; a.preload="none"; a.src=it.src; w.appendChild(a); }
+    else if(it.tipo==="video"){ const v=document.createElement("video"); v.controls=true; v.playsInline=true; v.preload="metadata"; v.src=it.src; w.appendChild(v); }
+    else if(it.tipo==="youtube"){ const f=document.createElement("iframe"); f.src="https://www.youtube.com/embed/"+it.id; f.allow="accelerometer; encrypted-media; picture-in-picture"; f.allowFullscreen=true; w.appendChild(f); }
+    else if(it.tipo==="lista"){ const ol=el("ol","lista"); it.lista.forEach(t=>ol.appendChild(el("li","",t))); w.appendChild(ol); }
+    else if(it.tipo==="cupon"){ const card=el("div","cupon"); card.appendChild(el("h3","", "✦ " + (it.titulo||"CUPÓN ESPECIAL") + " ✦")); card.appendChild(el("p","",it.texto||"")); w.appendChild(card); }
+    else { w.appendChild(el("div","nota",it.texto||"")); }
+    if(it.pie && it.tipo!=="texto") w.appendChild(el("div","pie",it.pie));
+    m.appendChild(w);
+  });
+  $("#dlg").showModal();
+}
+function el(t,c,txt){ const e=document.createElement(t); if(c) e.className=c; if(txt) e.textContent=txt; return e; }
+function cerrar(){ document.querySelectorAll("#modal audio,#modal video").forEach(m=>m.pause()); $("#modal iframe")?.remove(); $("#dlg").close(); }
+$("#dlg").addEventListener("click",e=>{ if(e.target.id==="dlg") cerrar(); });
+$("#dlg").addEventListener("cancel",()=>document.querySelectorAll("#modal audio,#modal video").forEach(m=>m.pause()));
+
+function zoom(src){ const z=$("#zoom"); z.querySelector("img").src=src; z.style.display="grid"; }
+$("#btnPrueba").onclick = () => { prueba = !prueba; localStorage.setItem("cn-prueba", prueba?"1":"0"); dibujar(); };
+$("#zoom").onclick = () => $("#zoom").style.display="none";
+
+/* Confeti */
+function confeti(){
+  const cv=$("#conf"), ctx=cv.getContext("2d"); cv.width=innerWidth; cv.height=innerHeight;
+  const cols=["#e8c27a","#b3203f","#fff6e8","#f29bb5","#7bd0c1"];
+  const ps=Array.from({length:110},()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*14,vy:Math.random()*-14-3,s:Math.random()*7+4,c:cols[Math.random()*cols.length|0],r:Math.random()*6,vr:(Math.random()-.5)*.4}));
+  let f=0;
+  (function tick(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);ctx.restore();});
+    if(++f<110) requestAnimationFrame(tick); else ctx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+
+/* Globos */
+function globos(n=14){
+  const cols=["#e63946","#f4a261","#e9c46a","#2a9d8f","#4d7cff","#c77dff","#ff7eb6"];
+  for(let i=0;i<n;i++){
+    const g=document.createElement("div"); g.className="globo";
+    g.style.setProperty("--g",cols[Math.random()*cols.length|0]);
+    g.style.setProperty("--t",(3.5+Math.random()*2.5)+"s");
+    g.style.setProperty("--x",(Math.random()*80-40)+"px");
+    g.style.left=(Math.random()*92)+"vw";
+    g.style.animationDelay=(Math.random()*.9)+"s";
+    g.style.scale=(.7+Math.random()*.6);
+    $("#dlg").appendChild(g);
+    setTimeout(()=>g.remove(),7500);
+  }
+}
+function fiesta(){ confeti(); globos(); }
+
+dibujar();
+</script>
+</body>
+</html>
